@@ -1,0 +1,20 @@
+# Geometry tolerances
+angle_tolerance_deg: 5.0
+distance_tolerance: 0.05
+radius_tolerance: 0.05
+
+# Model architecture
+hidden_channels: 128
+out_channels: 9
+num_layers: 4
+
+# Training hyperparameters
+learning_rate: 0.001
+batch_size: 8
+epochs: 100
+
+# Paths
+processed_data_dir: "data/processed_graphs"
+model_save_path: "cad_gnn_weights.pth"
+chunk_dir: "data/abc_chunks/abc_0000_obj_v00"
+feat_dir: "data/abc_chunks/abc_0000_feat_v00"

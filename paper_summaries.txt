@@ -1,0 +1,795 @@
+File: CADGCL unsupervised retrieval of CADmodels.pdf
+Total Pages: 14
+--- START ---
+Page 1:
+The Visual Computer (2025) 41:6493–6505
+https://doi.org/10.1007/s00371-025-03949-y
+RESEARCH
+CADGCL: unsupervised retrieval of CAD models via boundary
+representations
+Feiwei Qin 1 · Liangzhe Zhu 1 · Zijian Xu 1 · Meie Fang 2 · Ping Li 3,4
+Accepted: 21 April 2025 / Published online: 28 May 2025
+© The Author(s) 2025
+Abstract
+With the widespread application of CAD technology in the industrial manufacturing sector, the efﬁcient retrieval of target
+models has become a critical research topic. Despite the outstanding performance of traditional supervised retrieval methods,
+their reliance on large amounts of labeled data signiﬁcantly limits practical applications. Data labeling is not only time-
+consuming and costly but also difﬁcult to ensure accuracy and consistency. To tackle this issue, this paper introduces CADGCL,
+an unsupervised method for retrieving CAD models based on boundary representations. The proposed method transforms
+CAD models represented by boundary representations into B-rep attributed graphs that integrate geometric information and
+topological structures. Graph contrastive learning facilitates unsupervised CAD model retrieval. To overcome the limitations of
+traditional GCL methods in data augmentation and negative sampling, two novel strategies are introduced: an edge perturbation
+strategy based on Edge Betweenness Centrality and a negative sampling strategy based on the Beta Mixture Model. These
+strategies effectively improve the performance of contrastive learning. Experimental results show that the proposed method
+outperforms existing approaches in mAP and F1 scores under unsupervised scenarios, validating its potential for applications
+in industrial manufacturing.
+Keywords CAD model retrieval · Unsupervised learning · Boundary representation · Contrastive graph learning
+B Meie Fang
+fme@gzhu.edu.cn
+B Ping Li
+p.li@polyu.edu.hk
+Feiwei Qin
+qinfeiwei@hdu.edu.cn
+Liangzhe Zhu
+232050145@hdu.edu.cn
+Zijian Xu
+22040313@hdu.edu.cn
+1 School of Computer Science and Technology, Hangzhou
+Dianzi University, Hangzhou 310018, China
+2 School of Computer Science and Cyber Engineering,
+Metaverse Research Institute, Guangzhou University,
+Guangzhou 511400, China
+3 Department of Computing, The Hong Kong Polytechnic
+University, Kowloon, Hong Kong
+4 School of Design, The Hong Kong Polytechnic University,
+Kowloon, Hong Kong
+1 Introduction
+CAD models are critical in industrial manufacturing and
+product design since they are the foundation for the entire
+production process. Studies show that approximately 75–
+80% of new part models reuse historical data through variant
+and adaptive design, while only about 20–25% of new parts
+require a complete redesign[ 8]. These data highlight the
+signiﬁcant reuse value of CAD models in the design pro-
+cess, particularly in large-scale projects or complex product
+designs, where quickly retrieving suitable existing models is
+essential for improving design efﬁciency, reducing redundant
+work, and fostering innovation.
+With the 
+Page 2:
+6494 F. Qin et al.
+models and complexity of design requirements pose addi-
+tional challenges.
+In response to these challenges, there has been a grow-
+ing focus on unsupervised learning methodologies for CAD
+model retrieval in recent years [ 14, 17, 30, 32]. However,
+existing unsupervised CAD model retrieval methods pri-
+marily focus on geometric representation formats such as
+point clouds and meshes, with relatively little emphasis on
+CAD model retrieval based on boundary representations (B-
+rep). In industrial design, B-rep is a widely used model
+representation method in CAD systems that can accurately
+describe complex geometric shapes and their topological
+characteristics[8]. B-rep includes geometric data and detailed
+topological descriptions of boundaries, faces, and edges,
+making it suitable for high-precision engineering design.
+However, unsupervised methods lack effective strategies for
+B-rep-based CAD model retrieval.
+To address this gap, this paper proposes CADGCL, an
+unsupervised method for CAD model retrieval based on B-
+rep. In particular, we extract information from the STEP
+ﬁles of CAD models to construct B-rep attributed graphs
+and employ graph contrastive learning (GCL) to learn pow-
+erful embeddings without relying on extensive labeled data.
+GCL is particularly well-suited to this setting, as it naturally
+accommodates the relational structure and topology inher-
+ent in B-rep models, thereby enabling the capture of both
+geometry and topology and facilitating the learning of robust
+embeddings. Nonetheless, incorporating GCL into B-rep-
+based CAD retrieval introduces two key challenges. First,
+designing graph data augmentations that preserve essential
+semantic information: prior methods typically rely on ran-
+dom edge perturbations, which risk destroying the critical
+structure and thus diminishing semantic ﬁdelity. Second,
+establishing unbiased negative sampling strategies: most
+existing approaches treat all remaining samples in a mini-
+batch as negative, which can inadvertently lead to false
+negatives (instances where negative samples share the same
+label as the positive), ultimately undermining the contrastive
+learning objective. To tackle these challenges, we introduce
+an edge perturbation strategy based on Edge Betweenness
+Centrality (EBC) and a negative sampling strategy based
+on the Beta Mixture Model (BMM), signiﬁcantly enhanc-
+ing the performance of contrastive learning. Experimental
+results demonstrate that the proposed unsupervised CAD
+model retrieval method based on B-rep achieves outstanding
+performance across multiple datasets. Under unsupervised
+scenarios, the method achieves superior mean Average Pre-
+cision (mAP) and F1 scores compared to existing supervised
+and unsupervised methods, validating its practicality and
+effectiveness in industrial manufacturing. The primary con-
+tributions of this paper can be summarized as follows:
+– This paper proposes an innovative unsupervised CAD
+model retrieval method, which converts
+Page 14:
+1.
+2.
+3.
+4.
+5.
+6.
+Terms and Conditions 
+Springer Nature journal content, brought to you courtesy of Springer Nature Customer Service Center GmbH (“Springer Nature”). 
+Springer Nature supports a reasonable amount of sharing of  research papers by authors, subscribers and authorised users (“Users”), for small-
+scale personal, non-commercial use provided that all copyright, trade and service marks and other proprietary notices are maintained. By
+accessing, sharing, receiving or otherwise using the Springer Nature journal content you agree to these terms of use (“Terms”). For these
+purposes, Springer Nature considers academic use (by researchers and students) to be non-commercial. 
+These Terms are supplementary and will apply in addition to any applicable website terms and conditions, a relevant site licence or a personal
+subscription. These Terms will prevail over any conflict or ambiguity with regards to the relevant terms, a site licence or a personal subscription
+(to the extent of the conflict or ambiguity only). For Creative Commons-licensed articles, the terms of the Creative Commons license used will
+apply. 
+We collect and use personal data to provide access to the Springer Nature journal content. We may also use these personal data internally within
+ResearchGate and Springer Nature and as agreed share it, in an anonymised way, for purposes of tracking, analysis and reporting. We will not
+otherwise disclose your personal data outside the ResearchGate or the Springer Nature group of companies unless we have your permission as
+detailed in the Privacy Policy. 
+While Users may use the Springer Nature journal content for small scale, personal non-commercial use, it is important to note that Users may
+not:  
+use such content for the purpose of providing other users with access on a regular or large scale basis or as a means to circumvent access
+control;
+use such content where to do so would be considered a criminal or statutory offence in any jurisdiction, or gives rise to civil liability, or is
+otherwise unlawful;
+falsely or misleadingly imply or suggest endorsement, approval , sponsorship, or association unless explicitly agreed to by Springer Nature in
+writing;
+use bots or other automated methods to access the content or redirect messages
+override any security feature or exclusionary protocol; or
+share the content in order to create substitute for Springer Nature products or services or a systematic database of Springer Nature journal
+content. 
+In line with the restriction against commercial use, Springer Nature does not permit the creation of a product or service that creates revenue,
+royalties, rent or income from our content or its inclusion as part of a paid for service or for other commercial gain. Springer Nature journal
+content cannot be used for inter-library loans and librarians may not upload Springer Nature journal content on a large scale into their, or any
+other, institutional repository. 
+These terms of use are reviewed regularly an
+--- END ---
+
+File: Exact Global and Partial Symetry.pdf
+Total Pages: 26
+--- START ---
+Page 1:
+Citation: Buric, M.; Bosner, T.; Skec, S.
+A Framework for Detection of Exact
+Global and Partial Symmetry in 3D
+CAD Models. Symmetry 2023, 15,
+1058. https://doi.org/10.3390/
+sym15051058
+Received: 30 March 2023
+Revised: 27 April 2023
+Accepted: 30 April 2023
+Published: 10 May 2023
+Copyright: © 2023 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+creativecommons.org/licenses/by/
+4.0/).
+symmetryS S
+Article
+A Framework for Detection of Exact Global and Partial
+Symmetry in 3D CAD Models
+Mladen Buric 1,*
+ , Tina Bosner 2
+ and Stanko Skec 1
+1 Faculty of Mechanical Engineering and Naval Architecture, University of Zagreb, Ivana Lucica 5,
+10002 Zagreb, Croatia; stanko.skec@fsb.hr
+2 Department of Mathematics, Faculty of Science, University of Zagreb, Bijenicka cesta 30,
+10000 Zagreb, Croatia; tina.bosner@math.hr
+* Correspondence: mladen.buric@fsb.hr
+Abstract: The most common way to retrieve symmetry information (i.e., the planes and axes of
+symmetry) in 3D CAD models is through visual recognition by engineers. However, engineers are not
+able to visually recognize exact symmetry in any CAD model, and their ability to recognize symmetry
+decreases as the number of CAD models increases. To overcome these limitations, computer-aided
+symmetry detection is employed, which enables the (semi)automatic extraction of the symmetry
+information in CAD models. Hence, the present paper introduces a symmetry detection framework
+for 3D CAD models with boundary representation. The novelty of this research was that it addressed
+the detection of exact and partial axi- and reﬂectional symmetry in CAD models with analytic and
+numeric surfaces. Further, symmetry measures were proposed to differentiate exact, partial, or
+non-symmetry in the CAD model. The framework was implemented into a state-of-the-art CAD
+system and subjected to performance and time complexity validation. The results showed that the
+implemented framework’s performance was 0.94 F1-score, and the time complexity was linear with
+respect to the number of faces in the CAD model. Hence, it was concluded that the framework is
+suitable for industrial applications to support engineers in symmetry detection.
+Keywords: symmetry detection; reﬂectional symmetry; axisymmetry; B-rep; CAD; Cosine similarity
+1. Introduction
+Symmetry is an important geometric property often exploited in mechanical engineer-
+ing. It is useful in engineering drawing [1] and design [2], manufacturing [3], engineering
+simulation [4], knowledge discovery [5,6], vibration analysis [7], assembly [8], robotics [9],
+and so on. In engineering design, the existence or lack of symmetry in parts or assemblies
+can be an important factor to consider during computer-aided design (CAD). Designing
+parts and (sub)assemblies symmetrically can simplify the three-dimensional (3D) model-
+ing process by reducing the complexity
+Page 2:
+Symmetry 2023, 15, 1058 2 of 26
+STEP , IGS, Parasolid, etc.). For that purpose, computer-aided symmetry detection (CASD)
+is employed, which enables the (semi)automatic extraction of the symmetry information
+using the 3D CAD model as input or any other 3D or 2D digital object.
+In terms of mathematics, an object is symmetrical if it is invariant under geometric
+transformations such as reﬂection, rotation, translation, or combinations of these [ 11]
+(e.g., dihedral symmetry is a combination of reﬂectional and rotational symmetry [ 12]).
+Symmetry can be exact (perfect) or approximate (imperfect). Those two types of symmetry
+are distinguished based on the distance function d(M,T(M)), which measures the distance
+between the shape M and its transformation T(M) [13]. The distance function is evaluated
+within a speciﬁc tolerance ε, such that d(M,T(M)) < ε. When ε∼= 0 then the CASD is
+considered exact, otherwise approximate. For engineering applications, detecting exact
+symmetry in mechanical parts needs to be at least within the manufacturing accuracy [3],
+i.e., ε = 10−6.
+Mechanical parts exhibit either global, partial, or local symmetry. Global symmetry
+implies that the whole part is symmetrical. Partial symmetry denotes that the whole
+part is nearly symmetrical, but the existence of additional geometrical features corrupts
+that symmetry [8]. Local symmetry refers to the case when certain portions of the part
+are symmetrical. Several basic types of symmetry are common in mechanical parts
+(Figure 1) [5,6]: reﬂectional (mirror or bilateral), rotational (axisymmetry and cyclic sym-
+metry), and translational (repetitive) symmetry. Reﬂectional symmetry implies that the
+part is invariant under mirroring about a plane. Axisymmetry and cyclic symmetry are
+two types of rotational symmetry. Axisymmetry denotes that the part is invariant under
+all rotations about a central axis. Cyclic symmetric parts are invariant under rotation
+about a central axis by an angle of 360◦/N, where N is the number of repeats at angular
+intervals. Translational symmetric parts are invariant under sliding in some direction. In
+addition to the basic types of symmetry, mechanical parts may exhibit more than one type
+of symmetry. For instance, a mechanical part can be simultaneously reﬂectional and cyclic
+symmetric (Figure 1c).
+Symmetry 2023, 15, x FOR PEER REVIEW 2 of 27 
+ 
+ 
+aided process planning (CAPP) , computer-aided manufacturing (CAM), etc. However, 
+the symmetry information is seldom directly stored in native CAD models and never in 
+the neutral exchange file formats (e.g., STEP, IGS, Parasolid, etc.). For that purpose, com-
+puter-aided symmetry detection (CASD) is employed, which enables the (semi)automatic 
+extraction of the symmetry information using the 3D CAD model as input or any other 
+3D or 2D digital object. 
+In terms of mathematics, an object is symme trical if it is invariant under geometric 
+transformations such as reflection, rotation, translation, or combinations of 
+Page 26:
+Symmetry 2023, 15, 1058 26 of 26
+41. Marola, G. On the Detection of the Axes of Symmetry of Symmetric and Almost Symmetric Planar Images. IEEE Trans. Pattern
+Anal. Mach. Intell. 1989, 11, 104–108. [CrossRef]
+42. Zabrodsky, H.; Peleg, S.; Avnir, D. Symmetry as a continuous feature.IEEE Trans. Pattern Anal. Mach. Intell. 1995, 17, 1154–1166.
+[CrossRef]
+43. Kulkarni, P .; Dutta, D.; Saigal, R. An Investigation of Techniques for Asymmetry Rectiﬁcation.J. Mech. Des. 1995, 117, 620–626.
+[CrossRef]
+44. Cardone, A.; Gupta, S.K.; Deshmukh, A.; Karnik, M. Machining feature-based similarity assessment algorithms for prismatic
+machined parts. Comput. Aided Des. 2006, 38, 954–972. [CrossRef]
+45. Seifoddini, H.; Djassemi, M. Merits of the production volume based similarity coefﬁcient in machine cell formation.J. Manuf.
+Syst. 1995, 14, 35–44. [CrossRef]
+46. Zehtaban, L.; Elazhary, O.; Roller, R. A framework for similarity recognition of CAD models.J. Comput. Des. Eng. 2016, 3, 274–285.
+[CrossRef]
+47. Stroud, I.; Nagy, H. Solid Modelling and CAD Systems: How to Survive a CAD System; Springer: London, UK, 2011. [CrossRef]
+48. Piegl, L.; Tiller, W. The NURBS Book, 2nd ed.; Springer: New York, NY, USA, 1996.
+49. Parry-Barwick, S.; Bowyer, A. Symmetry analysis and geometric modelling. In Proceedings of the DCTA’93, Digital Image
+Computing-Techniques and Applications, Sydney, NSW, Australia, 8–10 December 1993.
+50. Sipser, M. Introduction to the Theory of Computation, 3rd ed.; Cengage Learning: Boston, MA, USA, 2021.
+51. Blessing, L.; Chakrabarti, A. DRM, a Design Research Methodology; Springer: London, UK, 2009. [CrossRef]
+52. GrabCAD. Available online: https://grabcad.com/dashboard (accessed on 10 October 2022).
+53. PARTcommunity. Available online: https://b2b.partcommunity.com/community/ (accessed on 10 October 2022).
+54. TraceParts. Available online: https://www.traceparts.com/en (accessed on 10 October 2022).
+55. Li, Y.; Wang, W.; Tu, C. Optimal Sampling of Parametric Surfaces. Comput. Aided Des. Appl. 2012, 9, 55–60. [CrossRef]
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.
+--- END ---
+
+File: Mesh Neural Network for 3D Shape Representation.pdf
+Total Pages: 8
+--- START ---
+Page 1:
+The Thirty-Third AAAI Conference on Artiﬁcial Intelligence (AAAI-19)
+MeshNet: Mesh Neural Network for 3D Shape Representation
+Yutong Feng,1 Yifan Feng,2 Haoxuan You,1 Xibin Zhao,1∗ Yue Gao1∗
+1BNRist, KLISS, School of Software, Tsinghua University, China.
+2School of Information Science and Engineering, Xiamen University
+{feng-yt15, zxb, gaoyue}@tsinghua.edu.cn,{evanfeng97, haoxuanyou}@gmail.com
+Abstract
+Mesh is an important and powerful type of data for 3D shapes
+and widely studied in the ﬁeld of computer vision and com-
+puter graphics. Regarding the task of 3D shape representa-
+tion, there have been extensive research efforts concentrating
+on how to represent 3D shapes well using volumetric grid,
+multi-view and point cloud. However, there is little effort on
+using mesh data in recent years, due to the complexity and
+irregularity of mesh data. In this paper, we propose a mesh
+neural network, named MeshNet, to learn 3D shape represen-
+tation from mesh data. In this method, face-unit and feature
+splitting are introduced, and a general architecture with avail-
+able and effective blocks are proposed. In this way, MeshNet
+is able to solve the complexity and irregularity problem of
+mesh and conduct 3D shape representation well. We have ap-
+plied the proposed MeshNet method in the applications of 3D
+shape classiﬁcation and retrieval. Experimental results and
+comparisons with the state-of-the-art methods demonstrate
+that the proposed MeshNet can achieve satisfying 3D shape
+classiﬁcation and retrieval performance, which indicates the
+effectiveness of the proposed method on 3D shape represen-
+tation.
+Introduction
+Three-dimensional (3D) shape representation is one of the
+most fundamental topics in the ﬁeld of computer vision and
+computer graphics. In recent years, with the increasing ap-
+plications in 3D shapes, extensive efforts (Wu et al. 2015;
+Chang et al. 2015) have been concentrated on 3D shape rep-
+resentation and proposed methods are successfully applied
+for different tasks, such as classiﬁcation and retrieval.
+For 3D shapes, there are several popular types of data, in-
+cluding volumetric grid, multi-view, point cloud and mesh.
+With the success of deep learning methods in computer vi-
+sion, many neural network methods have been introduced
+to conduct 3D shape representation using volumetric grid
+(Wu et al. 2015; Maturana and Scherer 2015), multi-view
+(Su et al. 2015) and point cloud (Qi et al. 2017a). PointNet
+(Qi et al. 2017a) proposes to learn on point cloud directly
+and solves the disorder problem with per-point Multi-Layer-
+Perceptron (MLP) and a symmetry function. As shown in
+∗Corresponding authors
+Copyright c⃝ 2019, Association for the Advancement of Artiﬁcial
+Intelligence (www.aaai.org). All rights reserved.
+2003 2015 2016 2017 2018
+SPH
+LFD
+ShapeNet
+MVCNN
+FPNN
+PairwisePointnet
+Pointnet++
+Kd-Net
+SO-Net
+GVCNN
+Mesh
+Volume
+View
+Point Cloud
+Acc
+Year
+60
+70
+80
+90
+Figure 1: The developing history of 3D shape representa-
+tion using different types of dat
+Page 2:
+n x 3
+MLP (64, 64)
+n x 64
+Spatial Descriptor
+Center
+n x 9
+Face Rotate
+Convolution
+n x 3
+Face Kernel 
+Correlation
+n x 3
+n x 131
+n x 64
+n x 64
+n x 3
+MLP
+(131, 131)
+Neignbor
+Index
+Normal
+Corner
+Structural Descriptor
+MLP
+(1024)
+Corner 
+n x 64
+Mesh
+Conv
+n x 131
+n x 256n x 256
+Mesh
+Conv
+n x 512n x 512
+n x 512
+n x 512
+n x 1024
+Spatial
+Descriptor
+Structural
+Descriptor
+Output Scores
+n x 512
+n x 256
+MLP
+(1024)
+1024
+Global Feature
+MLP
+ (512, 256, k)
+n x 9 n x 3n x 3
+n x 3Neighbor
+Index
+Normal
+Center Pooling
+Figure 2: The architecture of MeshNet. The input is a list of faces with initial values, which are fed into the spatial and
+structural descriptors to generate initial spatial and structural features. The features are then aggregated with neighboring in-
+formation in the mesh convolution blocks labeled as “Mesh Conv”, and fed into a pooling function to output the global feature
+used for further tasks. Multi-layer-perceptron is labeled as “mlp” with the numbers in the parentheses indicating the dimension
+of the hidden layers and output layer.
+with per-face processes and a symmetry function. Moreover,
+the feature of faces is split into spatial and structural fea-
+tures. Based on these ideas, we design the network architec-
+ture, with two blocks named spatial and structural descrip-
+tors for learning the initial features, and a mesh convolution
+block for aggregating neighboring features. In this way, the
+proposed method is able to solve the complexity and irregu-
+larity problem of mesh and represent 3D shapes well.
+We apply our MeshNet method in the tasks of 3D shape
+classiﬁcation and retrieval on the ModelNet40 (Wu et al.
+2015) dataset. And the experimental results show that Mesh-
+Net achieve signiﬁcant improvement on 3D shape classiﬁ-
+cation and retrieval using mesh data and comparable perfor-
+mance with recent methods using other types of 3D data.
+The key contributions of our work are as follows:
+• We propose a neural network using mesh for 3D shape
+representation and design blocks for capturing and aggre-
+gating features of polygon faces in 3D shapes.
+• We conduct extensive experiments to evaluate the perfor-
+mance of the proposed method, and the experimental re-
+sults show that the proposed method performs well on the
+3D shape classiﬁcation and retrieval task.
+Related Work
+Mesh Feature Extraction
+There are plenty of handcraft descriptors that extract fea-
+tures from mesh. Lien and Kajiya calculate moments of each
+tetrahedron in mesh (Lien and Kajiya 1984), and Zhang and
+Chen develop more functions applied to each triangle and
+add all the resulting values as features (Zhang and Chen
+2001). Hubeli and Gross extend the features of surfaces to
+a multiresolution setting to solve the unstructured problem
+of mesh data (Hubeli and Gross 2001). In SPH (Kazhdan,
+Funkhouser, and Rusinkiewicz 2003), a rotation invariant
+representation is presented with existing orientation depen-
+dent descriptors. Mesh difference of Gaussians (DOG) intro-
+duces the Gaussian ﬁlterin
+Page 8:
+Acknowledgments
+This work was supported by National Key R&D Pro-
+gram of China (Grant No. 2017YFC0113000), National
+Natural Science Funds of China (U1701262, 61671267),
+National Science and Technology Major Project (No.
+2016ZX01038101), MIIT IT funds (Research and applica-
+tion of TCN key technologies) of China, and The National
+Key Technology R&D Program (No. 2015BAG14B01-02).
+References
+Chang, A. X.; Funkhouser, T.; Guibas, L.; Hanrahan, P.;
+Huang, Q.; Li, Z.; Savarese, S.; Savva, M.; Song, S.; Su,
+H.; et al. 2015. ShapeNet: An Information-Rich 3D Model
+Repository. arXiv preprint arXiv:1512.03012.
+Chen, D.-Y .; Tian, X.-P.; Shen, Y .-T.; and Ouhyoung, M.
+2003. On Visual Similarity Based 3D Model Retrieval. In
+Computer Graphics F orum, volume 22, 223–232. Wiley On-
+line Library.
+Feng, Y .; Zhang, Z.; Zhao, X.; Ji, R.; and Gao, Y . 2018.
+GVCNN: Group-View Convolutional Neural Networks for
+3D Shape Recognition. In Proceedings of the IEEE Confer-
+ence on Computer Vision and Pattern Recognition, 264–272.
+Hegde, V ., and Zadeh, R. 2016. Fusionnet: 3D Object
+Classiﬁcation Using Multiple Data Representations. arXiv
+preprint arXiv:1607.05695.
+Hubeli, A., and Gross, M. 2001. Multiresolution Feature
+Extraction for Unstructured Meshes. In Proceedings of the
+Conference on Visualization, 287–294. IEEE Computer So-
+ciety.
+Jiang, M.; Wu, Y .; and Lu, C. 2018. PointSIFT: A SIFT-like
+Network Module for 3D Point Cloud Semantic Segmenta-
+tion. arXiv preprint arXiv:1807.00652.
+Johns, E.; Leutenegger, S.; and Davison, A. J. 2016. Pair-
+wise Decomposition of Image Sequences for Active Multi-
+view Recognition. In Proceedings of the IEEE Conference
+on Computer Vision and Pattern Recognition, 3813–3822.
+Kazhdan, M.; Funkhouser, T.; and Rusinkiewicz, S. 2003.
+Rotation Invariant Spherical Harmonic Representation of
+3D Shape Descriptors. In Symposium on Geometry Process-
+ing, volume 6, 156–164.
+Klokov, R., and Lempitsky, V . 2017. Escape from Cells:
+Deep Kd-Networks for the Recognition of 3D Point Cloud
+Models. In Proceedings of the IEEE International Confer-
+ence on Computer Vision, 863–872. IEEE.
+Kokkinos, I.; Bronstein, M. M.; Litman, R.; and Bronstein,
+A. M. 2012. Intrinsic Shape Context Descriptors for De-
+formable Shapes. In Proceedings of the IEEE Conference on
+Computer Vision and Pattern Recognition, 159–166. IEEE.
+Li, Y .; Pirk, S.; Su, H.; Qi, C. R.; and Guibas, L. J. 2016.
+FPNN: Field Probing Neural Networks for 3D Data. In Ad-
+vances in Neural Information Processing Systems, 307–315.
+Li, J.; Chen, B. M.; and Lee, G. H. 2018. SO-Net: Self-
+Organizing Network for Point Cloud Analysis. In Proceed-
+ings of the IEEE Conference on Computer Vision and Pat-
+tern Recognition, 9397–9406.
+Lien, S.-l., and Kajiya, J. T. 1984. A Symbolic Method
+for Calculating the Integral Properties of Arbitrary Noncon-
+vex Polyhedra. IEEE Computer Graphics and Applications
+4(10):35–42.
+Maturana, D., and Scherer, S. 2015. V oxNet: A 3D Convo-
+lutional Neural Network for Real-time Object Re
+--- END ---
+
+File: Point Cloud Segmentation and Geometric Primitive Fitting.pdf
+Total Pages: 19
+--- START ---
+Page 1:
+Citation: Wan, H.; Zhao, F. A
+Hierarchical Neural Network for
+Point Cloud Segmentation and
+Geometric Primitive Fitting. Entropy
+2024, 26, 717. https://doi.org/
+10.3390/e26090717
+Academic Editor: Amelia Carolina
+Sparavigna
+Received: 27 May 2024
+Revised: 20 August 2024
+Accepted: 21 August 2024
+Published: 23 August 2024
+Copyright: © 2024 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+creativecommons.org/licenses/by/
+4.0/).
+entropy
+Article
+A Hierarchical Neural Network for Point Cloud Segmentation
+and Geometric Primitive Fitting
+Honghui Wan 1
+ and Feiyu Zhao 1,2, *
+1 College of Computer Science, South-Central Minzu University, No. 182 Minzu Avenue, Hongshan District,
+Wuhan 430074, China; czfeng.w@foxmail.com
+2 Key Laboratory of Cyber-Physical Fusion Intelligent Computing (South-Central Minzu University),
+State Ethnic Affairs Commission, No. 182 Minzu Avenue, Hongshan District, Wuhan 430074, China
+* Correspondence: zhaofeiyu1992@scuec.edu.cn
+Abstract: Automated generation of geometric models from point cloud data holds significant im-
+portance in the field of computer vision and has expansive applications, such as shape modeling
+and object recognition. However, prevalent methods exhibit accuracy issues. In this study, we
+introduce a novel hierarchical neural network that utilizes recursive PointConv operations on nested
+subdivisions of point sets. This network effectively extracts features, segments point clouds, and
+accurately identifies and computes parameters of regular geometric primitives with notable resilience
+to noise. On fine-grained primitive detection, our approach outperforms Supervised Primitive Fitting
+Network (SPFN) by 18.5% and Cascaded Primitive Fitting Network (CPFN) by 11.2%. Additionally,
+our approach consistently maintains low absolute errors in parameter prediction across varying noise
+levels in the point cloud data. Our experiments validate the robustness of our proposed method and
+establish its superiority relative to other methodologies in the extant literature.
+Keywords: computer vision; point cloud; segmentation; primitive fitting
+1. Introduction
+Recent advancements in three-dimensional (3D) scanning technology, coupled with
+increased data storage capacity, have significantly impacted the field of computer vision,
+offering unparalleled opportunities for the processing and analysis of 3D geometric data.
+Nevertheless, the scanned data often exists in rudimentary forms, such as point clouds or
+meshes, which lack direct expressions of structure and semantic information inherent to
+objects [1]. This poses a notable challenge for precise 3D object manipulation, as it hampers
+the understanding and reproduction of an object’s structural and semantic integrity. These
+challenges are acutely felt in advanced editing and model-fitting tasks, where the absence
+of well-defined geometric primit
+Page 2:
+Entropy 2024, 26, 717 2 of 19
+computational resources, particularly with vast datasets or when the ratio of inliers to
+outliers is low. Numerous iterations may be essential to ascertain the optimal model
+parameters. Furthermore, the algorithm is stochastic, resulting in varying outcomes across
+different executions due to the random selection of points in each iteration. It is also
+sensitive to the specification of parameters like the inlier threshold and iteration count,
+where improper configurations can yield suboptimal fitting results. In extreme cases where
+outliers overshadow inliers, RANSAC might converge to a local optimum without ensuring
+a global optimum, rendering it unsuitable for processing extensive point cloud data.
+In contrast to conventional primitive-fitting methods, the Supervised Primitive Fitting
+Network (SPFN) [5] framework introduced by Li et al. [5] leverages the PointNet++ [6] ar-
+chitecture as an encoder for processing input point clouds. This network can autonomously
+determine the relationships between points and primitives, discerning their types and
+deducing the parameters that minimize fitting error, which markedly diminishes reliance
+on manual parameter adjustment and initial processing stages. Thanks to the deep net-
+work’s robust performance, SPFN excels at feature extraction from intricate datasets and
+managing complex environments that pose a challenge to traditional algorithms. Neverthe-
+less, SPFN’s efficacy is limited by PointNet++‘s inherent processing capacity, leading to
+difficulties in fitting small-sized primitives and handling high-resolution point clouds. To
+address these constraints, researchers such as Lê et al. [7] have improved upon SPFN by
+introducing the Cascaded Primitive Fitting Networks (CPFNs) [7] framework, enhancing
+the matching of diverse primitive sizes with high-resolution point clouds. Despite these
+advancements, fundamental issues persist, as the networks continue to utilize PointNet++
+and exhibit limitations in point feature extraction and primitive fitting.
+In this study, we propose a novel architecture, the details of which are depicted
+in Figure 1.
+Entropy 2024, 26, x FOR PEER REVIEW 2 of 19 
+ 
+ 
+resilience to outliers, often successfully estimating a reasonable model amidst substantial 
+noise and outliers. Nevertheless, RANSAC-based fitting techniques can demand signifi-
+cant computational resources, particularly with vast datasets or when the ratio of inliers 
+to outliers is low. Numerous iterations may be essential to ascertain the optimal model 
+parameters. Furthermore, the algorithm is stochastic, resulting in varying outcomes across 
+different executions due to the random selection of points in each iteration. It is also sen-
+sitive to the specification of parameters like the inlier threshold and iteration count, where 
+improper configurations can yield suboptimal fitting results. In extreme cases where out-
+liers overshadow inliers, RANSAC might converge to a local optimum wit
+Page 19:
+Entropy 2024, 26, 717 19 of 19
+42. Wu, W.; Qi, Z.; Fuxin, L. PointConv: Deep convolutional networks on 3d point clouds. In Proceedings of the IEEE/CVF
+Conference on Computer Vision and Pattern Recognition, Long Beach, CA, USA, 15–20 June 2019; pp. 9621–9630.
+43. Rusu, R.B.; Cousins, S. 3D is here: Point cloud library (PCL). In Proceedings of the 2011 IEEE International Conference on Robotics
+and Automation, Shanghai, China, 9–13 May 2011; IEEE: Piscataway, NJ, USA, 2011; pp. 1–4. [CrossRef]
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.
+--- END ---
+
+File: PrimitiveNet with Local Primitive Embedding under Adversarial Metric.pdf
+Total Pages: 11
+--- START ---
+Page 1:
+PrimitiveNet: Primitive Instance Segmentation with Local Primitive Embedding
+under Adversarial Metric
+Jingwei Huang1, Yanfeng Zhang1, and Mingwei Sun1,2
+1Riemann Lab, Huawei Technologies. 2Wuhan University
+Abstract
+We present PrimitiveNet, a novel approach for high-
+resolution primitive instance segmentation from point
+clouds on a large scale. Our key idea is to transform the
+global segmentation problem into easier local tasks. We
+train a high-resolution primitive embedding network to pre-
+dict explicit geometry features and implicit latent features
+for each point. The embedding is jointly trained with an
+adversarial network as a primitive discriminator to decide
+whether points are from the same primitive instance in lo-
+cal neighborhoods. Such local supervision encourages the
+learned embedding and discriminator to describe local sur-
+face properties and robustly distinguish different instances.
+At inference time, network predictions are followed by a re-
+gion growing method to ﬁnalize the segmentation. Experi-
+ments show that our method outperforms existing state-of-
+the-arts based on mean average precision by a signiﬁcant
+margin (46.3%) on ABC dataset [31]. We can process ex-
+tremely large real scenes covering more than 0.1km2. Abla-
+tion studies highlight the contribution of our core designs.
+Finally, our method can improve geometry processing algo-
+rithms to abstract scans as lightweight models. Code and
+data will be available based on Pytorch 1 and Mindspore2.
+1. Introduction
+3D scanning techniques have made rapid advances in re-
+cent years with 3D sensors. State-of-the-art algorithms [47,
+28, 65, 12] or commercial softwares [1] ease the reconstruc-
+tion and digitization of the real-world environments. How-
+ever the quality and the complexity of the output model
+are below the required standards for target applications
+including gaming and virtual/augmented reality (AR/VR).
+For example, a typical indoor scan contains several mil-
+1https://github.com/hjwdzh/PrimitiveNet
+2https://gitee.com/mindspore/mindspore/tree/
+master/model_zoo/research/3d/PrimitiveNet
+(a) Object segmentation (b) Chunk segmentation
+(c) Scene segmentation (d) Scene abstraction
+Figure 1. We propose PrimitiveNet to robustly segment primitive
+instances at the level of (a) objects or (b) chunks of scenes. (c)
+We can handle extremely large scenes covering 0.1km 2. (d) We
+improve scene abstraction and deliver lightweight models.
+lion faces ﬁlled with noises, which is not affordable for a
+cell phone. Main directions to address these issues include
+local mesh decimation [18, 37, 52] and primitive instance
+assembly [5, 32, 23, 2]. Mesh decimation collapses edges
+iteratively but fails to preserve important structures. Prim-
+itive assembly requires segmenting points into instances of
+primitives and thus is limited by the segmentation quality.
+We aim to signiﬁcantly improve the segmentation quality
+and the ﬁnal production of lightweight models from scans.
+Primitive instance segmentation
+Page 2:
+instances or processing point clouds on a large scale.
+To address these limitations, we transform the global
+primitive ﬁtting problem into local tasks that are easier to
+learn and generalize, which robustly distinguish different
+instances and derive high-quality segmentation at different
+scales (Figure 1 (a-c)). We train a primitive embedding net-
+work that focuses on learning per-point local surface prop-
+erties including both explicit geometry features and implicit
+latent features. One popular choice of explicit feature is the
+object center, which proves to be effective for accurate se-
+mantic instance segmentation[29, 15, 22] with post cluster-
+ing. However, it is not suitable for primitive segmentation:
+While object scale is relatively local, sizes of primitives like
+ﬂoor planes can be large enough to cover the whole scene.
+Further, centers can be shared among different primitives
+and thus not a discriminative feature for clustering. Instead,
+we design explicit features for a point as its local tangent
+plane supervised by the location with a normal direction on
+the ground truth shape nearest to the point. We use latent
+features to distinguish primitive instances. We supervise
+features with primitive types if available during training.
+Since it is insufﬁcient to distinguish instances with the same
+type, we additionally train an adversarial metric as a prim-
+itive discriminator to decide whether two latent features in-
+dicate different instances. To encourage latent features to
+capture local properties, we constrain the primitive discrim-
+inator to evaluate features of closed points. We ﬁnd such
+local constraint highlights feature differences at boundaries
+and is robust for supervision.
+Our design of primitive embedding network combines
+PointNet [49] and sparse convolution [20, 7] to extract high-
+resolution point features locally and regular volume fea-
+tures within a larger receptive ﬁeld. They are concatenated
+and passed through multi-layer perceptrons to derive per-
+point explicit and implicit surface features, where implicit
+features are translated as primitive type scores via a linear
+layer. Explicit features and primitive scores are supervised
+by ground truth data. To enforce primitive discriminator
+and implicit features to be local, we sample implicit fea-
+tures from only pairs of closed points below a certain dis-
+tance threshold for discriminator input.
+Experiments show that we signiﬁcantly outperform ex-
+isting methods at ABC dataset [31] and self-collected scene
+dataset under several metrics. Notably, we outperform
+state-of-the-art methods under mean average precision by
+46.3% on the ABC dataset. We handle extremely large
+scenes by processing chunks and merging them seamlessly.
+Ablation studies show that local properties are critical to
+the performance, and our high-resolution backbone further
+improves the prediction. Our explicit property supervision
+helps to increase robustness for different levels of noise. Fi-
+nally, we integrat
+Page 11:
+parser for constructive solid geometry. In Proceedings of the
+IEEE Conference on Computer Vision and Pattern Recogni-
+tion, pages 5515–5523, 2018. 2
+[57] Gopal Sharma, Difan Liu, Subhransu Maji, Evangelos
+Kalogerakis, Siddhartha Chaudhuri, and Radom ´ır M ˇech.
+Parsenet: A parametric surface ﬁtting network for 3d point
+clouds. In European Conference on Computer Vision, pages
+261–276. Springer, 2020. 1, 2, 5, 6
+[58] Haotian Tang, Zhijian Liu, Shengyu Zhao, Yujun Lin, Ji Lin,
+Hanrui Wang, and Song Han. Searching efﬁcient 3d archi-
+tectures with sparse point-voxel convolution. In European
+Conference on Computer Vision , pages 685–702. Springer,
+2020. 3, 4, 7
+[59] Philip HS Torr and Andrew Zisserman. Mlesac: A new ro-
+bust estimator with application to estimating image geome-
+try. Computer vision and image understanding , 78(1):138–
+156, 2000. 2
+[60] Shubham Tulsiani, Hao Su, Leonidas J Guibas, Alexei A
+Efros, and Jitendra Malik. Learning shape abstractions by as-
+sembling volumetric primitives. In Proceedings of the IEEE
+Conference on Computer Vision and Pattern Recognition ,
+pages 2635–2643, 2017. 2
+[61] Evgeniya Ustinova and Victor Lempitsky. Learning
+deep embeddings with histogram loss. arXiv preprint
+arXiv:1611.00822, 2016. 3
+[62] Mikaela Angelina Uy, Jingwei Huang, Minhyuk Sung, Tolga
+Birdal, and Leonidas Guibas. Deformation-aware 3d model
+embedding and retrieval. In European Conference on Com-
+puter Vision, pages 397–413. Springer, 2020. 3
+[63] Jian Wang, Feng Zhou, Shilei Wen, Xiao Liu, and Yuanqing
+Lin. Deep metric learning with angular loss. In Proceedings
+of the IEEE International Conference on Computer Vision ,
+pages 2593–2601, 2017. 3
+[64] Yue Wang, Yongbin Sun, Ziwei Liu, Sanjay E Sarma,
+Michael M Bronstein, and Justin M Solomon. Dynamic
+graph cnn for learning on point clouds. Acm Transactions
+On Graphics (tog), 38(5):1–12, 2019. 3, 7
+[65] Thomas Whelan, Stefan Leutenegger, Renato F Salas-
+Moreno, Ben Glocker, and Andrew J Davison. Elasticfusion:
+Dense slam without a pose graph. Proc. Robotics: Science
+and Systems, Rome, Italy, 2015. 1
+[66] Bo Yang, Jianan Wang, Ronald Clark, Qingyong Hu, Sen
+Wang, Andrew Markham, and Niki Trigoni. Learning ob-
+ject bounding boxes for 3d instance segmentation on point
+clouds. arXiv preprint arXiv:1906.01140, 2019. 2
+[67] Li Yi, Wang Zhao, He Wang, Minhyuk Sung, and Leonidas J
+Guibas. Gspn: Generative shape proposal network for 3d
+instance segmentation in point cloud. In Proceedings of
+the IEEE/CVF Conference on Computer Vision and Pattern
+Recognition, pages 3947–3956, 2019. 2
+[68] Chuhang Zou, Ersin Yumer, Jimei Yang, Duygu Ceylan, and
+Derek Hoiem. 3d-prnn: Generating shape primitives with
+recurrent neural networks. In Proceedings of the IEEE In-
+ternational Conference on Computer Vision, pages 900–909,
+2017. 2
+15353
+
+--- END ---
+
